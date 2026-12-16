@@ -152,7 +152,9 @@ class Purge
             return;
         }
 
-        self::collect(array(osc_base_url(), osc_search_url(array('sCategory' => $id))));
+        self::collect(class_exists('mindstellar\\cache\\PurgeUrls')
+            ? \mindstellar\cache\PurgeUrls::category($id)
+            : array(osc_base_url(), osc_search_url(array('sCategory' => $id))));
     }
 
     public static function onPage($pageId): void
@@ -195,6 +197,13 @@ class Purge
             return (array) osc_apply_filter('nginx_cache_item_urls', $urls, $item);
         }
 
+        // Core 7.3 puts the language in the URL: it lists every language version itself.
+        if (class_exists('mindstellar\\cache\\PurgeUrls')) {
+            $urls = array_merge($urls, \mindstellar\cache\PurgeUrls::item($item));
+
+            return (array) osc_apply_filter('nginx_cache_item_urls', array_values(array_unique($urls)), $item);
+        }
+
         if (!empty($item['s_title']) && is_string($item['s_title'])) {
             $urls[] = osc_item_url_from_item($item);
 
@@ -232,6 +241,9 @@ class Purge
         $id = (int) ($page['pk_i_id'] ?? 0);
         if ($id <= 0) {
             return array();
+        }
+        if (class_exists('mindstellar\\cache\\PurgeUrls')) {
+            return \mindstellar\cache\PurgeUrls::page($page);
         }
 
         if (!osc_rewrite_enabled()) {
