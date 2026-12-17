@@ -8,7 +8,7 @@ Author: Navjot Tomer (Mindstellar)
 Author URI: https://mindstellar.com
 Short Name: nginx-cache
 Requires Shopclass: 7.0.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
 Support URI: https://github.com/mindstellar/shopclass-plugin-nginx-cache/issues
 Modes: classifieds, shop
